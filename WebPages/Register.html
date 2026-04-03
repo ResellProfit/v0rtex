@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>v0rtex | Register</title>
+    <link rel="stylesheet" href="../Styles/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="auth.js" defer></script>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card" style="max-width: 450px;">
+            <h1 style="color: var(--vortex-red); margin: 0 0 20px 0;">v0rtex</h1>
+            <form id="regForm">
+                <input type="text" id="regUser" placeholder="Username" required>
+                <input type="email" id="regEmail" placeholder="Email" required>
+                <input type="password" id="regPass" placeholder="Password" required>
+                
+                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                    <input type="date" id="regBirth" style="margin-bottom:0;" required title="Birthday">
+                    <select id="regGender" style="width: 100%; background: #09090e; border: 1px solid var(--border); color: white; border-radius: 6px; padding: 0 10px;">
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn-primary">Register</button>
+            </form>
+            <a href="Login.html" class="auth-link">Back to Login</a>
+        </div>
+    </div>
+</body>
+</html>

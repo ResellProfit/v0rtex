@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>v0rtex | Home</title>
+    <link rel="stylesheet" href="../Styles/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="auth.js" defer></script>
+</head>
+<body>
+    <header class="main-header">
+        <div class="logo-area"><a href="homepage.html">v0rtex</a></div>
+        <nav style="margin-left: 30px; display: flex; gap: 20px;">
+            <a href="homepage.html" style="text-decoration:none; color:white;">Home</a>
+            <a href="store.html" style="text-decoration:none; color:var(--text-muted);">Store</a>
+            <a href="admin.html" id="adminBtn" style="display:none; color:var(--vortex-red);">Admin</a>
+        </nav>
+        <button onclick="logout()" style="margin-left:auto; background:none; border:1px solid var(--border); color:white; cursor:pointer; padding:5px 10px;">Logout</button>
+    </header>
+
+    <div class="container">
+        <main>
+            <div class="welcome-box" style="display:flex; align-items:center; gap:20px; margin-bottom:20px;">
+                <div style="width:80px; height:80px; background:#000; border-radius:8px; border:1px solid var(--border); display:flex; justify-content:center; align-items:center;">
+                    <img id="myFace" src="../Assets/Faces/XD_Faces.png" style="width:60px;">
+                </div>
+                <div>
+                    <h2 style="margin:0;">Welcome, <span id="username">Explorer</span></h2>
+                    <p style="color:var(--text-muted); margin:5px 0 0 0;">Check out the latest galaxy updates.</p>
+                </div>
+            </div>
+
+            <h3>Trending Universes</h3>
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:15px;">
+                <div class="card" style="height:120px; color:var(--text-muted); text-align:center;">No games yet</div>
+            </div>
+        </main>
+
+        <aside>
+            <div class="card">
+                <h4 style="margin-top:0;">My Wallet</h4>
+                <h2 style="color:var(--vortex-accent);">฿ <span id="bucks">0</span></h2>
+            </div>
+            <div class="card" style="margin-top:20px; min-height:200px;">
+                <h4 style="margin-top:0;">Friends</h4>
+                <p style="font-size:12px; color:var(--text-muted);">You have no friends in this sector.</p>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        window.onload = async () => {
+            const { data: { user } } = await _supabase.auth.getUser();
+            if (!user) return;
+
+            const { data: profile } = await _supabase.from('profiles').select('*').eq('id', user.id).single();
+            if (profile) {
+                document.getElementById('username').innerText = profile.username;
+                document.getElementById('bucks').innerText = profile.bucks;
+                if (profile.is_admin) document.getElementById('adminBtn').style.display = "block";
+            }
+        };
+    </script>
+</body>
+</html>

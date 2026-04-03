@@ -1,0 +1,17 @@
+<div class="card">
+    <h2>Admin Command Center</h2>
+    <input type="text" id="target" placeholder="User to Manage">
+    <div style="display:flex; gap:10px; margin-top:10px;">
+        <button onclick="modifyBucks(500)" style="background:#3fb950;">Give 500฿</button>
+        <button onclick="setRole(true)" style="background:red;">Make Admin</button>
+    </div>
+</div>
+
+<script>
+    async function modifyBucks(amt) {
+        const user = document.getElementById('target').value;
+        const { data } = await _supabase.from('profiles').select('id, bucks').eq('username', user).single();
+        await _supabase.from('profiles').update({ bucks: data.bucks + amt }).eq('id', data.id);
+        alert("Money Sent!");
+    }
+</script>

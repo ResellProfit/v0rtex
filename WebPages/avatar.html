@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<div class="logo-area">
+    <a href="homepage.html" style="text-decoration: none; color: inherit;">v0rtex</a>
+</div>
+<html>
+<head>
+    <title>v0rtex | Avatar Editor</title>
+    <link rel="stylesheet" href="../Styles/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="auth.js" defer></script>
+</head>
+<body>
+    <header class="main-header">
+        <div class="logo-area">v0rtex</div>
+        <div style="margin-left:auto; color: #3fb950;">Bucks: <span id="bucks">50</span></div>
+    </header>
+
+    <div class="avatar-container">
+        <div class="card">
+            <h3>3D Preview</h3>
+            <div id="renderer-container" style="width: 100%; height: 400px; background: #000; border-radius: 8px; overflow: hidden;"></div>
+            
+            <div style="margin-top: 20px;">
+                <h4>Body Colors</h4>
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <input type="color" id="bodyColorPicker" value="#ffffff" title="Pick a color">
+                    <select id="bodyPartSelect">
+                        <option value="Torso">Torso</option>
+                        <option value="Left_Arm">Left Arm</option>
+                        <option value="Right_Arm">Right Arm</option>
+                        <option value="Left_Leg">Left Leg</option>
+                        <option value="Right_Leg">Right Leg</option>
+                        <option value="Head">Head</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Inventory</h3>
+            <div class="item-card" onclick="applyFace()">
+                <img src="../Assets/Faces/XD_Faces.png" style="width:80px;">
+                <p>XD Face</p>
+                <button class="submit-play-button" style="padding:5px;">Apply Face</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let scene, camera, renderer, characterModel;
+
+        function init3D() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, 350 / 400, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(document.getElementById('renderer-container').clientWidth, 400);
+            document.getElementById('renderer-container').appendChild(renderer.domElement);
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 1.2);
+            scene.add(ambientLight);
+
+            const loader = new THREE.GLTFLoader();
+            // PATH: ../Avatars/Source/Character.glb
+// The ../ tells the browser to "Go back to the main VORTEX folder"
+loader.load('../Avatars/Source/Character.glb', function(gltf) {
+    characterModel = gltf.scene;
+    scene.add(characterModel);
+    
+    // Check the console (F12) to see these names!
+    characterModel.traverse((child) => {
+        if (child.isMesh) {
+            console.log("This part is named:", child.name);
+        }
+    });
+});
+
+            camera.position.z = 3;
+            animate();
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if(characterModel) characterModel.rotation.y += 0.005;
+            renderer.render(scene, camera);
+        }
+
+        // COLOR CHANGE LOGIC
+        document.getElementById('bodyColorPicker').addEventListener('input', (e) => {
+            const partName = document.getElementById('bodyPartSelect').value;
+            const color = e.target.value;
+            
+            characterModel.traverse((child) => {
+                if (child.isMesh && child.name.includes(partName)) {
+                    child.material = new THREE.MeshStandardMaterial({ color: color });
+                }
+            });
+        });
+
+        // FACE TEXTURE LOGIC
+        function applyFace() {
+            const textureLoader = new THREE.TextureLoader();
+            const faceTexture = textureLoader.load('../Assets/Faces/XD_Faces.png');
+            
+            characterModel.traverse((child) => {
+                // This targets the "Head" part specifically
+                if (child.isMesh && child.name.includes("Head")) {
+                    child.material = new THREE.MeshStandardMaterial({ map: faceTexture });
+                }
+            });
+        }
+
+        window.onload = init3D;
+    </script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+
+<div class="logo-area">
+    <a href="homepage.html" style="text-decoration: none; color: inherit;">v0rtex</a>
+</div>
+
+<div class="card" style="max-width:800px; margin: 40px auto;">
+    <div style="display:flex; gap:30px; align-items:center;">
+        <img id="pFace" src="" style="width:120px; border:4px solid #3fb950; border-radius:50%;">
+        <div>
+            <h1 id="pUsername">Username <span id="pBadge" style="font-size:12px; background:red; padding:2px 5px; border-radius:4px;">ADMIN</span></h1>
+            <p id="pJoinDate" style="color:#666;"></p>
+        </div>
+    </div>
+    <div style="margin-top:20px;">
+        <h4 style="color:#3fb950;">About Me</h4>
+        <textarea id="bioInput" style="width:100%; height:100px; background:#000; color:white; border:1px solid #333; padding:10px;"></textarea>
+        <button onclick="updateBio()" class="submit-play-button" style="width:auto; padding:5px 20px; margin-top:10px;">Save Bio</button>
+    </div>
+</div>
+
+<script>
+    async function loadProfile() {
+        const { data: { user } } = await _supabase.auth.getUser();
+        const { data: p } = await _supabase.from('profiles').select('*').eq('id', user.id).single();
+        if (p) {
+            document.getElementById('pUsername').innerText = p.username;
+            document.getElementById('pFace').src = p.equipped_face;
+            document.getElementById('bioInput').value = p.bio;
+            document.getElementById('pJoinDate').innerText = "Joined " + new Date(p.created_at).toLocaleDateString();
+            document.getElementById('pBadge').style.display = p.is_admin ? "inline" : "none";
+        }
+    }
+    async function updateBio() {
+        const newBio = document.getElementById('bioInput').value;
+        const { data: { user } } = await _supabase.auth.getUser();
+        await _supabase.from('profiles').update({ bio: newBio }).eq('id', user.id);
+        alert("Bio Updated!");
+    }
+    window.onload = loadProfile;
+</script>
